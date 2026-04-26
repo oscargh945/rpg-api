@@ -4,7 +4,9 @@ BASE_HP = 100
 MAX_ROUNDS = 50
 
 
-def simulate(c1, c2):
+def simulate(c1, c2, seed=None):
+    rng = random.Random(seed)
+
     hp = {c1.id: BASE_HP, c2.id: BASE_HP}
     damage_done = {c1.id: 0, c2.id: 0}
     evasions = {c1.id: 0, c2.id: 0}
@@ -21,7 +23,7 @@ def simulate(c1, c2):
         round_number += 1
 
         damage = attacker.strength / 10
-        damage *= random.uniform(0.8, 1.2)
+        damage *= rng.uniform(0.8, 1.2)
 
         special = round_number % 3 == 0
         if special:
@@ -32,7 +34,7 @@ def simulate(c1, c2):
             damage *= 1 + attacker.knowledge / 200
 
         evasion_chance = min(defender.agility / 200, 0.5)
-        evaded = random.random() < evasion_chance
+        evaded = rng.random() < evasion_chance
 
         if evaded:
             damage = 0

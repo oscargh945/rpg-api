@@ -19,5 +19,5 @@ class CharacterOut(CharacterIn):
 
 
 class BattleIn(BaseModel):
-    character1_id: int
-    character2_id: int
+    character1_id: int = Field(gt=0)
+    character2_id: int = Field(gt=0)

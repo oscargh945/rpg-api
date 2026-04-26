@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from database import get_db
 from models import Character
@@ -12,7 +13,11 @@ router = APIRouter(prefix="/characters", tags=["characters"])
 async def create_character(data: CharacterIn, db=Depends(get_db)):
     character = Character(**data.model_dump())
     db.add(character)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=422, detail="Character name already exists")
     await db.refresh(character)
     return character
 
@@ -38,7 +43,11 @@ async def update_character(character_id: int, data: CharacterIn, db=Depends(get_
         raise HTTPException(status_code=404, detail="Character not found")
     for field, value in data.model_dump().items():
         setattr(character, field, value)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=422, detail="Character name already exists")
     await db.refresh(character)
     return character
 
